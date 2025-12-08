@@ -12,26 +12,44 @@ gsap.registerPlugin(ScrollTrigger);
 const Hero = () => {
     const [currentIndex, setCurrentIndex] = useState(1);
     const [hasClicked, setHasClicked] = useState(false);
-
     const [loading, setLoading] = useState(true);
-    const [loadedVideos, setLoadedVideos] = useState(0);
 
     const totalVideos = 4;
     const nextVdRef = useRef(null);
 
-    const handleVideoLoad = () => {
-        setLoadedVideos((prev) => prev + 1);
-    };
-
+    // Preload tất cả videos
     useEffect(() => {
-        if (loadedVideos === totalVideos - 1) {
-            setLoading(false);
+        let loadedCount = 0;
+        const videoElements = [];
+
+        // Tạo hidden video elements để preload
+        for (let i = 1; i <= totalVideos; i++) {
+            const video = document.createElement('video');
+            video.src = `videos/hero-${i}.mp4`;
+            video.preload = 'auto';
+            video.muted = true;
+            
+            video.addEventListener('loadeddata', () => {
+                loadedCount++;
+                if (loadedCount === totalVideos) {
+                    setLoading(false);
+                }
+            });
+
+            videoElements.push(video);
         }
-    }, [loadedVideos]);
+
+        // Cleanup
+        return () => {
+            videoElements.forEach(video => {
+                video.src = '';
+                video.load();
+            });
+        };
+    }, []);
 
     const handleMiniVdClick = () => {
         setHasClicked(true);
-
         setCurrentIndex((prevIndex) => (prevIndex % totalVideos) + 1);
     };
 
@@ -112,7 +130,6 @@ const Hero = () => {
                                     muted
                                     id="current-video"
                                     className="size-64 origin-center scale-150 object-cover object-center"
-                                    onLoadedData={handleVideoLoad}
                                 />
                             </div>
                         </VideoPreview>
@@ -125,17 +142,15 @@ const Hero = () => {
                         muted
                         id="next-video"
                         className="absolute-center invisible absolute z-20 size-64 object-cover object-center"
-                        onLoadedData={handleVideoLoad}
                     />
                     <video
                         src={getVideoSrc(
-                            currentIndex === totalVideos - 1 ? 1 : currentIndex
+                            currentIndex === totalVideos + 1 ? 1 : currentIndex
                         )}
                         autoPlay
                         loop
                         muted
                         className="absolute left-0 top-0 size-full object-cover object-center"
-                        onLoadedData={handleVideoLoad}
                     />
                 </div>
 
