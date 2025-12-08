@@ -22,7 +22,6 @@ const Hero = () => {
         let loadedCount = 0;
         const videoElements = [];
 
-        // Tạo hidden video elements để preload
         for (let i = 1; i <= totalVideos; i++) {
             const video = document.createElement('video');
             video.src = `videos/hero-${i}.mp4`;
